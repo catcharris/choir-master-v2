@@ -137,34 +137,20 @@ export async function importYoutubeAsBackingTrack(youtubeUrl: string, roomId: st
         const b64EncodeUnicode = (str: string) => btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode(parseInt(p1, 16))));
         const safeRoomId = b64EncodeUnicode(roomId.trim()).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 
-        const endpoints = [
-            "https://yt.memorypassport.kr/api/extract",
-            "http://localhost:8000/api/extract"
-        ];
+        const response = await fetch("http://localhost:8000/api/extract", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                youtube_url: youtubeUrl,
+                room_id: safeRoomId
+            })
+        });
 
-        let response: Response | null = null;
-        for (const ep of endpoints) {
-            try {
-                const res = await fetch(ep, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        youtube_url: youtubeUrl,
-                        room_id: safeRoomId
-                    })
-                });
-                if (res.ok) {
-                    response = res;
-                    break;
-                }
-            } catch {
-                // Continue to fallback
-            }
-        }
-
-        if (!response || !response.ok) {
+        if (!response.ok) {
+            const errBody = await response.text();
+            console.error("YouTube Extraction Python API Failed:", response.status, errBody);
             return null;
         }
 
