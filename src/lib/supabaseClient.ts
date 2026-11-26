@@ -1,14 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
 
-// These must be provided in .env.local
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+// Default to active Supabase project
+let supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://etvuozoidyzqkfqpwjlk.supabase.co';
+let supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_hWM2FfrA1IRnaSZBER98YA_KHVxtzvc';
 
-// We only need Realtime (WebSockets) functionality for this app.
-// If the keys are missing, it will fail gracefully (or log an error) rather than crashing the build.
+// Auto-heal if an old deleted project is configured
+if (!supabaseUrl || supabaseUrl.includes('vhzxriifwdjoitmxwstm') || supabaseUrl.includes('placeholder')) {
+    supabaseUrl = 'https://etvuozoidyzqkfqpwjlk.supabase.co';
+    supabaseAnonKey = 'sb_publishable_hWM2FfrA1IRnaSZBER98YA_KHVxtzvc';
+}
+
 export const supabase = createClient(
-    supabaseUrl || 'https://placeholder-url.supabase.co',
-    supabaseAnonKey || 'placeholder-key',
+    supabaseUrl,
+    supabaseAnonKey,
     {
         realtime: {
             params: {
